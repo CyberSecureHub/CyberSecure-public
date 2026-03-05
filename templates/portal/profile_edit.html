@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Edit Profile</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5>User Information</h5>
+
+            <div class="mb-3">
+                <label class="form-label">First Name</label>
+                <input type="text" name="first_name" class="form-control"
+                       value="{{ request.user.first_name }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="last_name" class="form-control"
+                       value="{{ request.user.last_name }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control"
+                       value="{{ request.user.email }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5>Contact Information</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control"
+                       value="{{ profile.phone }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control"
+                       value="{{ profile.address }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">City</label>
+                <input type="text" name="city" class="form-control"
+                       value="{{ profile.city }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">State</label>
+                <input type="text" name="state" class="form-control"
+                       value="{{ profile.state }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Zipcode</label>
+                <input type="text" name="zipcode" class="form-control"
+                       value="{{ profile.zipcode }}">
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        <i class="bi bi-save"></i> Save Changes
+    </button>
+
+    <a href="{% url 'profile' %}" class="btn btn-secondary ms-2">
+        Cancel
+    </a>
+</form>
+
+{% endblock %}

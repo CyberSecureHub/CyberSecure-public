@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Checkout</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th class="text-end">Quantity</th>
+            <th class="text-end">Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in cart_items %}
+        <tr>
+            <td>{{ entry.item.name }}</td>
+            <td class="text-end">{{ entry.quantity }}</td>
+            <td class="text-end">${{ entry.subtotal }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="2" class="text-end">Total:</th>
+            <th class="text-end">${{ total }}</th>
+        </tr>
+    </tfoot>
+</table>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-credit-card"></i> Pay Now
+    </button>
+    <a href="{% url 'view_cart' %}" class="btn btn-secondary ms-2">Back to Cart</a>
+</form>
+{% endblock %}

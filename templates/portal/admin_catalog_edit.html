@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Catalog Item{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Edit Catalog Item</h2>
+
+<div class="card shadow-sm p-4">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Item Name</label>
+            <input type="text" name="name" class="form-control" value="{{ item.name }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4" required>{{ item.description }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Price</label>
+            <input type="number" name="price" step="0.01" class="form-control" value="{{ item.price }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Stock</label>
+            <input type="number" name="stock" class="form-control" value="{{ item.stock }}" required>
+        </div>
+
+        <!-- NEW: Tier Dropdown -->
+        <div class="mb-3">
+            <label class="form-label">Tier</label>
+            <select name="tier" class="form-select">
+                <option value="enterprise" {% if item.tier == "enterprise" %}selected{% endif %}>Enterprise</option>
+                <option value="advanced" {% if item.tier == "advanced" %}selected{% endif %}>Advanced</option>
+                <option value="popular" {% if item.tier == "popular" %}selected{% endif %}>Popular</option>
+            </select>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success me-2">
+                <i class="bi bi-save"></i> Save Changes
+            </button>
+            <a href="{% url 'admin_catalog_list' %}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<a href="{% url 'admin_catalog_list' %}" class="btn btn-link mt-3">
+    ← Back to Catalog
+</a>
+{% endblock %}

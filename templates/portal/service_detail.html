@@ -1,0 +1,119 @@
+{% extends "portal/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+
+<div class="py-3">
+
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'catalog' %}">Catalog</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{% url 'catalog' %}?category={{ item.category }}">
+                    {{ item.get_category_display }}
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                {{ item.name }}
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h2 class="mb-1">{{ item.name }}</h2>
+
+            {% if item.tier == "enterprise" %}
+                <span class="badge bg-danger">Enterprise</span>
+            {% elif item.tier == "advanced" %}
+                <span class="badge bg-dark">Advanced</span>
+            {% elif item.tier == "popular" %}
+                <span class="badge bg-primary">Popular</span>
+            {% endif %}
+        </div>
+
+        <div class="text-muted">
+            <i class="bi bi-shield-lock fs-2"></i>
+        </div>
+    </div>
+
+    <!-- Description -->
+    <p class="text-muted fs-5">{{ item.description }}</p>
+
+    <hr>
+
+    <!-- Structured Sections -->
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <h5 class="fw-semibold">Scope</h5>
+            <p class="text-muted">
+                External and internal attack surfaces, application endpoints, and critical infrastructure components.
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <h5 class="fw-semibold">Methodology</h5>
+            <p class="text-muted">
+                Industry-standard testing aligned with OWASP, NIST, and MITRE ATT&CK frameworks.
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <h5 class="fw-semibold">Deliverables</h5>
+            <p class="text-muted">
+                Detailed findings, risk ratings, exploitation evidence, and prioritized remediation guidance.
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <h5 class="fw-semibold">Timeline</h5>
+            <p class="text-muted">
+                Typical engagements range from 2–4 weeks depending on scope and complexity.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- Pricing + Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="text-muted text-uppercase small">Starting at</span><br>
+            <span class="fw-bold fs-4">${{ item.price|floatformat:0|intcomma }}</span>
+        </div>
+
+        <a href="{% url 'add_to_cart' item.id %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-cart-plus"></i> Add to Cart
+        </a>
+    </div>
+
+    <!-- Related Services -->
+    {% if related %}
+    <h4 class="mb-3">Related Services</h4>
+    <div class="row g-3">
+        {% for r in related %}
+        <div class="col-md-4">
+            <a href="{% url 'service_detail' r.id %}" class="text-decoration-none">
+                <div class="card shadow-sm h-100 service-card">
+                    <div class="card-body">
+                        <h6 class="fw-semibold">{{ r.name }}</h6>
+                        <p class="text-muted small">{{ r.description|truncatewords:20 }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

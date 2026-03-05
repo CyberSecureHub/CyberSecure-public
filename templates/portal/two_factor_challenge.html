@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Two-Factor Authentication{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 500px;">
+    <h1 class="mb-3">Two-Factor Authentication</h1>
+    <p class="mb-4">
+        We’ve sent a one-time security code to your email address.
+        Enter the code below to continue.
+    </p>
+
+    <form method="post" class="card card-body">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+            <label for="code" class="form-label">Security Code</label>
+            <input type="text" name="code" id="code" class="form-control" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Verify</button>
+    </form>
+</div>
+{% endblock %}

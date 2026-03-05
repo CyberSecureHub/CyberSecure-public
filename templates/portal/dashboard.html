@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Welcome, {{ request.user.username }}!</h2>
+
+<div class="row">
+
+    <!-- Dashboard Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Dashboard</h5>
+                <p class="card-text">View your main portal overview and quick links.</p>
+                <a href="/portal/" class="btn btn-primary">Go</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catalog Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Catalog</h5>
+                <p class="card-text">Browse available items and resources.</p>
+                <a href="/catalog/" class="btn btn-primary">Open Catalog</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Orders</h5>
+                <p class="card-text">View and manage your orders.</p>
+                <a href="/orders/" class="btn btn-primary">View Orders</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+

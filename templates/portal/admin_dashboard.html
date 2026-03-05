@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Phase 14 - Step 3.4: Admin Dashboard Template -->
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="alert alert-info">
+    Only administrators can see this page.
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">Welcome, Admin</h5>
+        <p class="card-text">
+            This is your administrative control panel. Future management tools will appear here.
+        </p>
+
+        <ul>
+            <li><a href="{% url 'admin_catalog_list' %}">Manage catalog items</a></li>
+            <li>Manage orders (coming soon)</li>
+            <li>Manage users (coming soon)</li>
+            <li>View system logs (coming soon)</li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
