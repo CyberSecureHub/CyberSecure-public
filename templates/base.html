@@ -179,6 +179,14 @@
                             <i class="bi bi-receipt"></i> My Orders
                         </a>
                     </li>
+
+                    <!-- Trusted Devices -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'trusted_devices' %}active{% endif %}"
+                           href="{% url 'trusted_devices' %}">
+                            <i class="bi bi-shield-check"></i> Trusted Devices
+                        </a>
+                    </li>
                     {% endif %}
 
                     <!-- Profile -->

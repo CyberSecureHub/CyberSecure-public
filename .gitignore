@@ -1,12 +1,25 @@
+# Environment variables
 .env
-venv
-migrations/pycache__pycache__
-portfolio/pycache__pycache__
-orders/pycache__pycache__
-users/pycache__pycache__
-core/pycache__pycache__
-account/pycache__pycache__
-catalog/pycache__pycache__
-orderapp/pycache__pycache__
-portal/pycache__pycache__
+
+# Virtual environment
+venv/
+
+# SQLite database
 db.sqlite3
+
+# Python cache
+__pycache__/
+*/__pycache__/
+
+# Django migrations cache (optional)
+migrations/__pycache__/
+
+# App-level caches (optional but safe)
+portfolio/__pycache__/
+orders/__pycache__/
+users/__pycache__/
+core/__pycache__/
+account/__pycache__/
+catalog/__pycache__/
+orderapp/__pycache__/
+portal/__pycache__/

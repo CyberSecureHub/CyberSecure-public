@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
-
+from django.contrib.auth import get_user_model
 
 class UserProfile(models.Model):
     user = models.OneToOneField(
@@ -115,5 +115,45 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.quantity} x {self.catalog_item.name} (Order #{self.order.id})"
 
+User = get_user_model()
+
+class LoginAttempt(models.Model):
+    user = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="login_attempts"
+    )
+    username = models.CharField(max_length=150, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    timestamp = models.DateTimeField(default=timezone.now)
+    success = models.BooleanField(default=False)
+    failure_reason = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        status = "SUCCESS" if self.success else "FAIL"
+        return f"{self.username or self.user} @ {self.timestamp} ({status})"
+
+
+class PasswordResetLog(models.Model):
+    user = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="password_reset_logs"
+    )
+    email = models.EmailField(blank=True)
+    event = models.CharField(
+        max_length=50,
+        choices=[
+            ("request", "Request"),
+            ("email_sent", "Email Sent"),
+            ("link_opened", "Link Opened"),
+            ("completed", "Completed"),
+        ],
+    )
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    timestamp = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.email or self.user} - {self.event} @ {self.timestamp}"
 
     

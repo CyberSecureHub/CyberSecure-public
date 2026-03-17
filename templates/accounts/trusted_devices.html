@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 700px;">
+    <h2 class="mb-4 text-center">Trusted Devices</h2>
+
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if devices %}
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Created</th>
+                    <th>Last Used</th>
+                    <th>Expires</th>
+                    <th>Status</th>
+                    <th style="width: 140px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices %}
+                <tr>
+                    <td>{{ device.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ device.last_used_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ device.expires_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if device.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Revoked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if device.is_active %}
+                        <form method="POST" action="{% url 'revoke_trusted_device' device.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                Revoke
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="text-end mt-3">
+            <form method="POST" action="{% url 'revoke_all_trusted_devices' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    Revoke All Devices
+                </button>
+            </form>
+        </div>
+
+    {% else %}
+        <p class="text-muted text-center">You have no trusted devices.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
