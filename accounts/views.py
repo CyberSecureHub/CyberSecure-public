@@ -102,11 +102,12 @@ def login_view(request):
         )
 
         # Redirect to 2FA send view
-        return redirect("send_two_factor_code")
+        return redirect("accounts:send_two_factor_code")
 
     return render(request, "accounts/login.html")
 
 
 def logout_view(request):
     logout(request)
-    return redirect("login")
+    return redirect("accounts:login")
+

@@ -15,6 +15,8 @@ from . import views_2fa
 # Import views for trusted devices (Phase 23)
 from . import views_trusted_devices 
 
+app_name = "accounts"
+
 urlpatterns = [
     path('', views.index, name='index'),
 

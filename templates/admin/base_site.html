@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block sidebar %}
+    {{ block.super }}
+
+    <style>
+        /* Clean, subtle styling that matches Django admin */
+        .security-tools-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .security-tools-header img {
+            width: 16px;
+            height: 16px;
+            margin-right: 6px;
+            opacity: 0.8;
+        }
+        .security-tools-list {
+            margin-left: 20px;
+            margin-top: 6px;
+        }
+        .security-badge {
+            background: #cc0000;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const header = document.getElementById("security-tools-toggle");
+            const list = document.getElementById("security-tools-list");
+
+            header.addEventListener("click", function () {
+                list.style.display = list.style.display === "none" ? "block" : "none";
+            });
+        });
+    </script>
+
+    <div class="module">
+        <div id="security-tools-toggle" class="security-tools-header">
+            <img src="{% static 'admin/img/icon-alert.svg' %}" alt="Security">
+            Security Tools
+            {% if request.user.is_staff %}
+                <span class="security-badge">
+                    {{ total_login_failures|default:"0" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div id="security-tools-list" class="security-tools-list" style="display:block;">
+            <ul class="nav nav-pills nav-stacked">
+                <li>
+                    <a href="{% url 'security_dashboard' %}">
+                        🔐 Security Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/portal/loginattempt/">
+                        📉 Login Attempts
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/portal/passwordresetlog/">
+                        🔁 Password Reset Logs
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/accounts/twofactorauditlog/">
+                        🧩 2FA Audit Logs
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/accounts/trusteddevice/">
+                        📱 Trusted Devices
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

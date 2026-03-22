@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.urls import path, include
 from portal import views as portal_views
 from django.contrib.auth import views as auth_views
+from portal.admin_security_dashboard import admin_security_dashboard
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -56,7 +57,8 @@ urlpatterns = [
     # -------------------------------
     # Custom account system
     # -------------------------------
-    path('accounts/', include('accounts.urls')),
+    path("accounts/", include("accounts.urls", namespace="accounts")),
+
 
     # Catalog + Orders apps
     path('catalog/', include('catalog.urls')),
@@ -67,6 +69,14 @@ urlpatterns = [
 
     # Stripe webhook
     path('stripe/webhook/', portal_views.stripe_webhook, name='stripe_webhook'),
+    
+    # Admin security dashboard
+    path(
+    "admin/security-dashboard/",
+    admin_security_dashboard,
+    name="admin_security_dashboard",
+),
+
 ]
 
 

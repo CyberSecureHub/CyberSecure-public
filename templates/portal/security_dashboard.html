@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1 class="mb-3">Security Dashboard</h1>
+  <p class="text-muted">Showing activity since {{ since|date:"Y-m-d H:i" }}</p>
+
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="text-muted">Login Failures (7d)</h6>
+          <h3>{{ total_login_failures }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="text-muted">Login Successes (7d)</h6>
+          <h3>{{ total_login_successes }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="text-muted">2FA Failures (7d)</h6>
+          <h3>{{ total_2fa_failures }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="text-muted">Active Trusted Devices</h6>
+          <h3>{{ total_active_trusted_devices }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6 mb-4">
+      <h5>Recent Login Failures</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Username</th>
+              <th>IP</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for attempt in recent_login_failures %}
+            <tr>
+              <td>{{ attempt.timestamp }}</td>
+              <td>{{ attempt.username }}</td>
+              <td>{{ attempt.ip_address }}</td>
+              <td>{{ attempt.failure_reason }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No failures in last 7 days.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <h5>Recent 2FA Events</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Event</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in recent_2fa_events %}
+            <tr>
+              <td>{{ event.timestamp }}</td>
+              <td>{{ event.user.username }}</td>
+              <td>{{ event.get_event_type_display }}</td>
+              <td>{{ event.ip_address }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No 2FA events in last 7 days.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-6 mb-4">
+      <h5>Recent Password Reset Activity</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User / Email</th>
+              <th>Event</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pr in recent_password_resets %}
+            <tr>
+              <td>{{ pr.timestamp }}</td>
+              <td>{% if pr.user %}{{ pr.user.username }}{% else %}{{ pr.email }}{% endif %}</td>
+              <td>{{ pr.get_event_display }}</td>
+              <td>{{ pr.ip_address }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No password reset activity in last 7 days.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <h5>Active Trusted Devices</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Created</th>
+              <th>Last Used</th>
+              <th>Expires</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in active_trusted_devices %}
+            <tr>
+              <td>{{ d.user.username }}</td>
+              <td>{{ d.created_at }}</td>
+              <td>{{ d.last_used_at }}</td>
+              <td>{{ d.expires_at }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted">No active trusted devices.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

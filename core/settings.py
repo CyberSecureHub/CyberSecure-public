@@ -1,5 +1,8 @@
 from pathlib import Path
+from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -8,9 +11,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ============================================================
 
 SECRET_KEY = 'REMOVED'
+
+# Hybrid mode: DEBUG=True locally, DEBUG=False in production
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "*"]
 
 
 # ============================================================
@@ -56,15 +61,17 @@ MESSAGE_TAGS = {
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
+    # Whitenoise for static files (Phase 24)
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 
-    # >>> Phase 23 addition (Trusted Device auto-verify)
+    # Phase 23 middleware
     "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
-
-    # Must run immediately after AuthenticationMiddleware
     "portal.middleware.ForceLoginMiddleware",
 
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -131,16 +138,19 @@ AUTH_PASSWORD_VALIDATORS = [
 # ============================================================
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Chicago'
 USE_I18N = True
 USE_TZ = True
 
 
 # ============================================================
-# STATIC FILES
+# STATIC FILES (Phase 24)
 # ============================================================
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 
 # ============================================================
@@ -158,20 +168,34 @@ STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
-
 # ============================================================
-# EMAIL SETTINGS (GMAIL SMTP)
+# EMAIL SETTINGS — SENDGRID 
 # ============================================================
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
+EMAIL_HOST = "smtp.sendgrid.net"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-EMAIL_HOST_USER = "cybersecure1.hub@gmail.com"
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+# SendGrid requires this EXACT username
+EMAIL_HOST_USER = "apikey"
 
-DEFAULT_FROM_EMAIL = "noreply@cybersecure.local"
+# Your API key from environment variables
+EMAIL_HOST_PASSWORD = os.environ.get("SENDGRID_API_KEY")
+
+# From address for outgoing emails
+SERVER_EMAIL = "cybersecure1.hub@gmail.com"
+DEFAULT_FROM_EMAIL = "cybersecure1.hub@gmail.com"
+
+
+
+# ============================================================
+# ADMIN ERROR EMAILS
+# ============================================================
+
+ADMINS = [
+    ("Jayne", "cybersecure1.hub@gmail.com"),
+]
 
 
 # ============================================================
@@ -186,14 +210,92 @@ SECURITY_LOCKOUT_WINDOW_MINUTES = 10
 # 2FA SETTINGS (PHASE 23)
 # ============================================================
 
-# Resend throttle
-TWOFA_RESEND_COOLDOWN = 30          # seconds between resends
-TWOFA_MAX_RESENDS = 3               # max resends per login session
+TWOFA_RESEND_COOLDOWN = 30
+TWOFA_MAX_RESENDS = 3
 
-# Trusted device cookie
 TWOFA_TRUSTED_COOKIE_NAME = "trusted_device"
-TWOFA_TRUSTED_DAYS = 30             # days device remains trusted
+TWOFA_TRUSTED_DAYS = 30
 
 
+# ============================================================
+# PRODUCTION SECURITY (Hybrid Mode)
+# ============================================================
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+else:
+    SECURE_SSL_REDIRECT = False
+
+
+# ============================================================
+# LOGGING (PHASE 24)
+# ============================================================
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} — {message}",
+            "style": "{",
+        },
+        "simple": {
+            "format": "{levelname}: {message}",
+            "style": "{",
+        },
+    },
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+
+        "security_file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": BASE_DIR / "logs/security.log",
+            "maxBytes": 1024 * 1024 * 5,
+            "backupCount": 5,
+            "formatter": "verbose",
+        },
+
+        "error_file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": BASE_DIR / "logs/errors.log",
+            "maxBytes": 1024 * 1024 * 5,
+            "backupCount": 5,
+            "formatter": "verbose",
+        },
+    },
+
+    "loggers": {
+        "django": {
+            "handlers": ["console", "error_file"],
+            "level": "ERROR",
+            "propagate": True,
+        },
+
+        "security": {
+            "handlers": ["console", "security_file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
+
+# ============================================================
+# TWILIO CONFIGURATION
+# ============================================================
+
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN")
+TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER")
 
 

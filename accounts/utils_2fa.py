@@ -56,7 +56,7 @@ def send_code_email(user, code):
         message=message,
         from_email=from_email,
         recipient_list=[user.email],
-        fail_silently=True,
+        fail_silently=False,  # <-- IMPORTANT FIX
     )
     return True
 

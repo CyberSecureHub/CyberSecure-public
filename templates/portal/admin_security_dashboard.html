@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Security Dashboard</h1>
+
+<p class="text-muted">Showing activity since {{ since|date:"Y-m-d H:i" }}</p>
+
+<div class="dashboard-module">
+    <h2>Summary (Last 7 Days)</h2>
+    <ul>
+        <li><strong>Login Failures:</strong> {{ total_login_failures }}</li>
+        <li><strong>Login Successes:</strong> {{ total_login_successes }}</li>
+        <li><strong>2FA Failures:</strong> {{ total_2fa_failures }}</li>
+        <li><strong>2FA Successes:</strong> {{ total_2fa_successes }}</li>
+        <li><strong>Password Reset Events:</strong> {{ total_password_resets }}</li>
+        <li><strong>Active Trusted Devices:</strong> {{ total_active_trusted_devices }}</li>
+    </ul>
+</div>
+
+<hr>
+
+<h2>Recent Login Failures</h2>
+<ul>
+    {% for a in recent_login_failures %}
+        <li>{{ a.timestamp }} — {{ a.username }} — {{ a.ip_address }} — {{ a.failure_reason }}</li>
+    {% empty %}
+        <li>No login failures in the last 7 days.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<h2>Recent 2FA Events</h2>
+<ul>
+    {% for e in recent_2fa_events %}
+        <li>{{ e.timestamp }} — {{ e.user.username }} — {{ e.get_event_type_display }} — {{ e.ip_address }}</li>
+    {% empty %}
+        <li>No 2FA events in the last 7 days.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<h2>Recent Password Reset Activity</h2>
+<ul>
+    {% for pr in recent_password_resets %}
+        <li>{{ pr.timestamp }} — {{ pr.email|default:pr.user.username }} — {{ pr.get_event_display }}</li>
+    {% empty %}
+        <li>No password reset activity in the last 7 days.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<h2>Active Trusted Devices</h2>
+<ul>
+    {% for d in active_trusted_devices %}
+        <li>{{ d.user.username }} — Created {{ d.created_at }} — Last Used {{ d.last_used_at }} — Expires {{ d.expires_at }}</li>
+    {% empty %}
+        <li>No active trusted devices.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

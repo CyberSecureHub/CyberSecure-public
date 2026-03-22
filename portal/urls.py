@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import views_security_dashboard  
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -44,6 +45,13 @@ urlpatterns = [
     path("create-checkout-session/<int:order_id>/", views.create_checkout_session, name="create_checkout_session"),
     path("payment/success/<int:order_id>/", views.payment_success, name="payment_success"),
     path("payment/cancel/<int:order_id>/", views.payment_cancel, name="payment_cancel"),
+    
+    # URLs for security dashboard
+    path(
+        "security-dashboard/",
+        views_security_dashboard.security_dashboard,
+        name="security_dashboard",
+    ),
 ]
 
 
