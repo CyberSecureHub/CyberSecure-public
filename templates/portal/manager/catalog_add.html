@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Add Service{% endblock %}
+
+{% block manager_layout %}
+<div class="manager-layout mt-3">
+
+    <!-- Sidebar -->
+    <div class="manager-sidebar">
+        <div class="list-group mb-3">
+            <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{% url 'manager_catalog_list' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-box-seam"></i> Manage Catalog
+            </a>
+            <a href="{% url 'manager_catalog_add' %}" class="list-group-item list-group-item-action active">
+                <i class="bi bi-plus-circle"></i> Add Service
+            </a>
+            <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-receipt"></i> My Orders
+            </a>
+            <a href="{% url 'profile' %}" class="list-group-item list-group-item-action">
+                <i class="bi bi-person-circle"></i> Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="manager-content">
+
+        <!-- Breadcrumbs -->
+        {% if breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                {% for label, url in breadcrumbs %}
+                    {% if url %}
+                        <li class="breadcrumb-item"><a href="{{ url }}">{{ label }}</a></li>
+                    {% else %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ label }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        </nav>
+        {% endif %}
+
+        <h1 class="h4 mb-3">Add Service to Your Section</h1>
+
+        <form method="post" class="card card-body">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_name" class="form-label">Name</label>
+                <input type="text" name="name" id="id_name" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="id_description" class="form-label">Description</label>
+                <textarea name="description" id="id_description" rows="5" class="form-control" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="id_tier" class="form-label">Tier</label>
+                <input type="text" name="tier" id="id_tier" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="id_price" class="form-label">Price</label>
+                <input type="number" step="0.01" name="price" id="id_price" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="id_stock" class="form-label">Stock</label>
+                <input type="number" name="stock" id="id_stock" class="form-control">
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'manager_catalog_list' %}" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Save
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+

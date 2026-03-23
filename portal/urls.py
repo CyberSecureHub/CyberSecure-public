@@ -45,13 +45,18 @@ urlpatterns = [
     path("create-checkout-session/<int:order_id>/", views.create_checkout_session, name="create_checkout_session"),
     path("payment/success/<int:order_id>/", views.payment_success, name="payment_success"),
     path("payment/cancel/<int:order_id>/", views.payment_cancel, name="payment_cancel"),
-    
-    # URLs for security dashboard
+
+    # Security Dashboard
     path(
         "security-dashboard/",
         views_security_dashboard.security_dashboard,
         name="security_dashboard",
     ),
+
+    # RBAC Manager Views
+    path("manager/catalog/", views.manager_catalog_list, name="manager_catalog_list"),
+    path("manager/catalog/add/", views.manager_catalog_add, name="manager_catalog_add"),
+    path("manager/catalog/<int:item_id>/edit/", views.manager_catalog_edit, name="manager_catalog_edit"),
 ]
 
 

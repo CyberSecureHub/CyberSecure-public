@@ -4,7 +4,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse, HttpResponse, HttpResponseForbidden
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -22,6 +22,30 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 def index(request):
     return HttpResponse("Hello from portal!")
 
+# =========================
+# RBAC Controls Functions
+# =========================
+
+def get_user_category_queryset(request):
+    user = request.user
+
+    if user.groups.filter(name="PenetrationManager").exists():
+        return CatalogItem.objects.filter(category="penetration")
+
+    if user.groups.filter(name="ForensicsManager").exists():
+        return CatalogItem.objects.filter(category="forensics")
+
+    if user.groups.filter(name="TrainingManager").exists():
+        return CatalogItem.objects.filter(category="training")
+
+    # Default: no access
+    return CatalogItem.objects.none()
+
+
+def is_manager(user):
+    return user.is_authenticated and user.groups.filter(
+        name__in=["PenetrationManager", "ForensicsManager", "TrainingManager"]
+    ).exists()
 
 # =========================
 # 2FA HELPERS
@@ -338,6 +362,143 @@ def admin_catalog_delete(request, item_id):
 
     messages.success(request, "Service deleted successfully.")
     return redirect("admin_catalog_list")
+
+
+# =========================
+# MANAGER CATALOG (RBAC VIEWS)
+# =========================
+
+@login_required
+@user_passes_test(is_manager)
+def manager_catalog_list(request):
+    twofa = _require_2fa(request)
+    if twofa:
+        return twofa
+
+    queryset = get_user_category_queryset(request)
+
+    search_query = request.GET.get("search", "").strip()
+    sort = request.GET.get("sort", "name")
+    direction = request.GET.get("dir", "asc")
+
+    if search_query:
+        queryset = queryset.filter(
+            Q(name__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    valid_sorts = {
+        "name": "name",
+        "price": "price",
+        "stock": "stock",
+        "tier": "tier",
+    }
+    sort_field = valid_sorts.get(sort, "name")
+    if direction == "desc":
+        sort_field = "-" + sort_field
+
+    queryset = queryset.order_by(sort_field)
+
+    paginator = Paginator(queryset, 10)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    breadcrumbs = [
+        ("Manager", None),
+        ("Catalog", None),
+    ]
+
+    return render(request, "portal/manager/catalog_list.html", {
+        "page_obj": page_obj,
+        "search_query": search_query,
+        "sort": sort,
+        "direction": direction,
+        "breadcrumbs": breadcrumbs,
+    })
+
+
+@login_required
+@user_passes_test(is_manager)
+def manager_catalog_add(request):
+    twofa = _require_2fa(request)
+    if twofa:
+        return twofa
+
+    breadcrumbs = [
+        ("Manager", None),
+        ("Catalog", reverse("manager_catalog_list")),
+        ("Add Service", None),
+    ]
+
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        description = request.POST.get("description", "").strip()
+        price = request.POST.get("price")
+        stock = request.POST.get("stock")
+        tier = request.POST.get("tier")
+
+        if not name or not description:
+            messages.error(request, "Name and description are required.")
+            return redirect("manager_catalog_add")
+
+        user = request.user
+        if user.groups.filter(name="PenetrationManager").exists():
+            category = "penetration"
+        elif user.groups.filter(name="ForensicsManager").exists():
+            category = "forensics"
+        elif user.groups.filter(name="TrainingManager").exists():
+            category = "training"
+        else:
+            return HttpResponseForbidden("You do not have permission to add items.")
+
+        CatalogItem.objects.create(
+            name=name,
+            description=description,
+            price=price,
+            stock=stock,
+            tier=tier,
+            category=category,
+        )
+
+        messages.success(request, "Service added successfully to your section.")
+        return redirect("manager_catalog_list")
+
+    return render(request, "portal/manager/catalog_add.html", {
+        "breadcrumbs": breadcrumbs,
+    })
+
+
+@login_required
+@user_passes_test(is_manager)
+def manager_catalog_edit(request, item_id):
+    twofa = _require_2fa(request)
+    if twofa:
+        return twofa
+
+    queryset = get_user_category_queryset(request)
+    item = get_object_or_404(queryset, id=item_id)
+
+    breadcrumbs = [
+        ("Manager", None),
+        ("Catalog", reverse("manager_catalog_list")),
+        ("Edit Service", None),
+    ]
+
+    if request.method == "POST":
+        item.name = request.POST.get("name", "").strip()
+        item.description = request.POST.get("description", "").strip()
+        item.price = request.POST.get("price")
+        item.stock = request.POST.get("stock")
+        item.tier = request.POST.get("tier")
+        item.save()
+
+        messages.success(request, "Service updated successfully.")
+        return redirect("manager_catalog_list")
+
+    return render(request, "portal/manager/catalog_edit.html", {
+        "item": item,
+        "breadcrumbs": breadcrumbs,
+    })
 
 
 # =========================
@@ -721,13 +882,11 @@ def edit_profile(request):
         return HttpResponseForbidden("You cannot edit another user's profile.")
 
     if request.method == "POST":
-        # Sanitize and update user fields
         request.user.first_name = request.POST.get("first_name", "").strip()
         request.user.last_name = request.POST.get("last_name", "").strip()
         request.user.email = request.POST.get("email", "").strip()
         request.user.save()
 
-        # Sanitize and update profile fields
         profile_obj.phone = request.POST.get("phone", "").strip()
         profile_obj.address = request.POST.get("address", "").strip()
         profile_obj.city = request.POST.get("city", "").strip()
