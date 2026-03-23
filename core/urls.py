@@ -7,6 +7,7 @@ from django.urls import path, include
 from portal import views as portal_views
 from django.contrib.auth import views as auth_views
 from portal.admin_security_dashboard import admin_security_dashboard
+from .views import home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -66,6 +67,9 @@ urlpatterns = [
 
     # Portal
     path('portal/', include('portal.urls')),
+    
+    # Home page
+    path('', home, name='home'),
 
     # Stripe webhook
     path('stripe/webhook/', portal_views.stripe_webhook, name='stripe_webhook'),
