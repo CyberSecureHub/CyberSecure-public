@@ -1,3 +1,5 @@
+# portal/middleware.py
+
 from django.shortcuts import redirect
 import time
 from django.utils.deprecation import MiddlewareMixin
@@ -6,8 +8,14 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.http import HttpResponse
 
+User = get_user_model()
 
-class ForceLoginMiddleware: 
+
+# ============================================================
+# FORCE LOGIN MIDDLEWARE
+# ============================================================
+
+class ForceLoginMiddleware:
     """
     Redirect anonymous users trying to access /portal/* to login page.
     Allows 2FA flow and password reset flow to work without interference.
@@ -41,7 +49,10 @@ class ForceLoginMiddleware:
         return self.get_response(request)
 
 
-User = get_user_model()
+
+# ============================================================
+# REQUEST LOGGING MIDDLEWARE
+# ============================================================
 
 class RequestLoggingMiddleware(MiddlewareMixin):
     def process_request(self, request):
@@ -66,16 +77,44 @@ class RequestLoggingMiddleware(MiddlewareMixin):
         return response
 
 
-RATE_LIMIT = 20          # requests
+
+# ============================================================
+# SAFE RATE LIMIT MIDDLEWARE (FIXED)
+# ============================================================
+
+RATE_LIMIT = 10          # failed login attempts allowed
 RATE_WINDOW = 60         # seconds
 
 class RateLimitMiddleware(MiddlewareMixin):
-    def process_request(self, request):
-        ip = get_client_ip(request)
-        key = f"rl:{ip}"
-        count = cache.get(key, 0)
+    """
+    SAFE VERSION:
+    - Never rate-limits admin
+    - Never rate-limits authenticated users
+    - Only rate-limits anonymous POST requests to /accounts/login/
+    - Prevents lockouts during normal browsing
+    """
 
-        if count >= RATE_LIMIT:
-            return HttpResponse("Too many requests. Slow down.", status=429)
-        
-        cache.set(key, count + 1, RATE_WINDOW)
+    def process_request(self, request):
+        path = request.path
+
+        # 1. Never rate-limit admin
+        if path.startswith("/admin/"):
+            return None
+
+        # 2. Never rate-limit authenticated users
+        if request.user.is_authenticated:
+            return None
+
+        # 3. Only rate-limit anonymous POST login attempts
+        if path == "/accounts/login/" and request.method == "POST":
+            ip = get_client_ip(request)
+            key = f"rl:{ip}"
+            count = cache.get(key, 0)
+
+            if count >= RATE_LIMIT:
+                return HttpResponse("Too many failed login attempts. Try again later.", status=429)
+
+            cache.set(key, count + 1, RATE_WINDOW)
+
+        return None
+
