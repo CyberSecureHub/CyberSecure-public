@@ -5,20 +5,20 @@
 {% block content %}
 <h2>Create an Account</h2>
 
-<form method="POST">
+<form method="POST" action="{% url 'accounts:register' %}">
     {% csrf_token %}
     
-    <label>Username:</label><br>
-    <input type="text" name="username"><br><br>
+    <label for="id_username">Username:</label><br>
+    <input type="text" name="username" id="id_username"><br><br>
 
-    <label>Email:</label><br>
-    <input type="email" name="email"><br><br>
+    <label for="id_email">Email:</label><br>
+    <input type="email" name="email" id="id_email"><br><br>
 
-    <label>Password:</label><br>
-    <input type="password" name="password"><br><br>
+    <label for="id_password">Password:</label><br>
+    <input type="password" name="password" id="id_password"><br><br>
 
     <button type="submit">Register</button>
 </form>
 
-<p>Already have an account? <a href="/accounts/login/">Login here</a></p>
+<p>Already have an account? <a href="{% url 'accounts:login' %}">Login here</a></p>
 {% endblock %}

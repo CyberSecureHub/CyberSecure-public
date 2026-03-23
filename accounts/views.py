@@ -22,11 +22,11 @@ def register(request):
         # Basic validation
         if User.objects.filter(username=username).exists():
             messages.error(request, "Username already taken.")
-            return redirect("register")
+            return redirect("accounts:register")
 
         if User.objects.filter(email=email).exists():
             messages.error(request, "Email already registered.")
-            return redirect("register")
+            return redirect("accounts:register")
 
         # Create user
         user = User.objects.create_user(username=username, email=email, password=password)
@@ -38,10 +38,10 @@ def register(request):
             user.groups.add(customer_group)
         except Group.DoesNotExist:
             messages.error(request, "Customer group does not exist. Please create it in /admin/.")
-            return redirect("register")
+            return redirect("accounts:register")
 
         messages.success(request, "Account created successfully. Please log in.")
-        return redirect("login")
+        return redirect("accounts:login")
 
     return render(request, "accounts/register.html")
 
