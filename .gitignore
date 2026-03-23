@@ -40,9 +40,10 @@ media/
 
 # Logs
 *.log
-logs/
+!logs/.gitkeep
 
 # OS / Editor Files
 .DS_Store
 .vscode/
 .idea/
+
