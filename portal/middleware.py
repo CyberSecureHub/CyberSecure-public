@@ -12,13 +12,13 @@ User = get_user_model()
 
 
 # ============================================================
-# FORCE LOGIN MIDDLEWARE
+# FORCE LOGIN MIDDLEWARE (FIXED)
 # ============================================================
 
 class ForceLoginMiddleware:
     """
     Redirect anonymous users trying to access /portal/* to login page.
-    Allows 2FA flow and password reset flow to work without interference.
+    Allows registration, login, 2FA, and password reset flows to work.
     """
 
     def __init__(self, get_response):
@@ -26,20 +26,19 @@ class ForceLoginMiddleware:
 
     def __call__(self, request):
 
-        # Debug: confirm middleware is running for each request
-        print("ForceLoginMiddleware ACTIVE:", request.path)
-
         path = request.path
 
-        # Allow 2FA page
-        if path.startswith("/portal/2fa/"):
+        # Allow ALL /accounts/* routes:
+        # - register
+        # - login
+        # - logout
+        # - password reset
+        # - 2FA send/verify
+        if path.startswith("/accounts/"):
             return self.get_response(request)
 
-        # Allow Django's password reset system
-        if (
-            path.startswith("/accounts/password-reset/") or
-            path.startswith("/accounts/reset/")
-        ):
+        # Allow 2FA pages under /portal/2fa/
+        if path.startswith("/portal/2fa/"):
             return self.get_response(request)
 
         # Protect all /portal/* routes
