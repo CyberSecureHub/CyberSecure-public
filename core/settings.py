@@ -69,19 +69,17 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-
-    # Phase 23 middleware
-    "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
-    "portal.middleware.ForceLoginMiddleware",
-
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 
-    # Phase 21 middleware
+    # Phase 21 middleware (logging + rate limit)
     "portal.middleware.RequestLoggingMiddleware",
     "portal.middleware.RateLimitMiddleware",
-]
 
+    # Phase 23 middleware (trusted devices + force login)
+    "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
+    "portal.middleware.ForceLoginMiddleware",
+]
 
 # ============================================================
 # URLS / WSGI
