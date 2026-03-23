@@ -14,6 +14,7 @@ def index(request):
 
 
 def register(request):
+    print("RESISTER VIEW EXECUTED") # DEBUG
     if request.method == "POST":
         username = request.POST.get("username")
         email = request.POST.get("email")
