@@ -170,24 +170,19 @@ STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
 # ============================================================
-# EMAIL SETTINGS — SENDGRID 
+# EMAIL SETTINGS — GMAIL SMTP (STABLE FOR 2FA)
 # ============================================================
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.sendgrid.net"
+EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-# SendGrid requires this EXACT username
-EMAIL_HOST_USER = "apikey"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")  # your Gmail address
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")  # Gmail App Password
 
-# Your API key from environment variables
-EMAIL_HOST_PASSWORD = os.environ.get("SENDGRID_API_KEY")
-
-# From address for outgoing emails
-SERVER_EMAIL = "cybersecure1.hub@gmail.com"
-DEFAULT_FROM_EMAIL = "cybersecure1.hub@gmail.com"
-
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+SERVER_EMAIL = EMAIL_HOST_USER
 
 
 # ============================================================
