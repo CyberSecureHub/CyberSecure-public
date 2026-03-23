@@ -3,50 +3,47 @@
 
 {% block content %}
 
+<!-- Hero Section -->
 <div class="hero-section" style="padding: 80px 0; text-align: center; background: #0a0f1f; color: white;">
     <h1 style="font-size: 3rem; margin-bottom: 20px;">CyberSecure</h1>
     <p style="font-size: 1.3rem; max-width: 700px; margin: 0 auto;">
-        Professional Cybersecurity, Digital Forensics, and Incident Response Services.
+        Professional Cybersecurity, Digital Forensics, and Training Services.
     </p>
     <a href="/catalog/" class="btn btn-primary" style="margin-top: 30px; padding: 12px 25px; font-size: 1.1rem;">
         Explore Services
     </a>
 </div>
 
+<!-- Core Services Section -->
 <div class="container" style="padding: 60px 0;">
     <h2 class="text-center mb-4">Our Core Services</h2>
 
-    <div class="row">
+    <div class="row justify-content-center">
 
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm p-3">
+        <!-- Penetration Testing -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-3 h-100">
                 <h4>Penetration Testing</h4>
                 <p>Identify vulnerabilities before attackers do with real‑world offensive simulations.</p>
-                <a href="/catalog/" class="btn btn-outline-primary btn-sm">Learn More</a>
+                <a href="/catalog/?category=penetration" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm p-3">
+        <!-- Digital Forensics -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-3 h-100">
                 <h4>Digital Forensics</h4>
                 <p>Evidence‑driven investigations, chain‑of‑custody preservation, and expert reporting.</p>
-                <a href="/catalog/" class="btn btn-outline-primary btn-sm">Learn More</a>
+                <a href="/catalog/?category=forensics" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm p-3">
-                <h4>Incident Response</h4>
-                <p>Rapid containment, analysis, and recovery to minimize operational impact.</p>
-                <a href="/catalog/" class="btn btn-outline-primary btn-sm">Learn More</a>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm p-3">
-                <h4>Security Hardening</h4>
-                <p>Reduce attack surface with configuration reviews and enterprise‑grade hardening.</p>
-                <a href="/catalog/" class="btn btn-outline-primary btn-sm">Learn More</a>
+        <!-- Training & Certification -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-3 h-100">
+                <h4>Training & Certification</h4>
+                <p>Hands‑on cybersecurity training programs and industry‑recognized certifications.</p>
+                <a href="/catalog/?category=training" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
@@ -54,4 +51,5 @@
 </div>
 
 {% endblock %}
+
 
