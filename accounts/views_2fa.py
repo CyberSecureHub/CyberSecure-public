@@ -5,6 +5,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login   # ⭐ ADDED — needed to complete login
 from django.shortcuts import redirect, render
 
 from .utils_2fa import generate_code, store_code, send_code_email, verify_code
@@ -105,11 +106,14 @@ def two_factor_challenge(request):
             )
             return render(request, "accounts/two_factor_challenge.html", {})
 
-        # status == "ok"
+        # ---------------- SUCCESS ----------------
         log_2fa_event(request, user, "code_verified")
 
         request.session["twofa_verified"] = True
         request.session["twofa_required"] = False
+
+        # ⭐ THIS IS THE FIX — COMPLETE THE LOGIN ⭐
+        login(request, user)
 
         next_url = request.session.pop("twofa_next", None)
         if not next_url:
