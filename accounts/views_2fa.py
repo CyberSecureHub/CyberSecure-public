@@ -4,8 +4,7 @@
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login   # ⭐ ADDED — needed to complete login
+from django.contrib.auth import login   # ⭐ Needed to complete login
 from django.shortcuts import redirect, render
 
 from .utils_2fa import generate_code, store_code, send_code_email, verify_code
@@ -14,12 +13,19 @@ from .utils_2fa_throttle import can_resend_code, record_resend
 from .utils_trusted_device import create_trusted_device
 
 
-@login_required
 def send_two_factor_code(request):
     """
     Entry point for 2FA after a successful password login.
+    NOTE: Must NOT require login, because user is not logged in yet.
     """
-    user = request.user
+    # Retrieve user ID stored during login_view
+    user_id = request.session.get("pending_2fa_user_id")
+    if not user_id:
+        return redirect("accounts:login")
+
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    user = User.objects.get(id=user_id)
 
     code = generate_code()
     store_code(user, code)
@@ -38,12 +44,19 @@ def send_two_factor_code(request):
     return redirect("accounts:two_factor_challenge")
 
 
-@login_required
 def two_factor_challenge(request):
     """
     2FA challenge view.
+    NOTE: Must NOT require login, because login is completed AFTER code verification.
     """
-    user = request.user
+    # Retrieve user ID stored during login_view
+    user_id = request.session.get("pending_2fa_user_id")
+    if not user_id:
+        return redirect("accounts:login")
+
+    from django.contrib.auth import get_user_model
+    User = get_user_model()
+    user = User.objects.get(id=user_id)
 
     if not request.session.get("twofa_required", False):
         default_redirect = getattr(settings, "LOGIN_REDIRECT_URL", "/")
@@ -112,7 +125,7 @@ def two_factor_challenge(request):
         request.session["twofa_verified"] = True
         request.session["twofa_required"] = False
 
-        # ⭐ THIS IS THE FIX — COMPLETE THE LOGIN ⭐
+        # ⭐ COMPLETE THE LOGIN ⭐
         login(request, user)
 
         next_url = request.session.pop("twofa_next", None)
