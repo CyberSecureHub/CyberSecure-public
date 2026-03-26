@@ -37,7 +37,11 @@ class ForceLoginMiddleware:
         if path.startswith("/accounts/"):
             return self.get_response(request)
 
-        # Allow 2FA pages under /portal/2fa/
+        # Allow new 2FA pages under /accounts/2fa/
+        if path.startswith("/accounts/2fa/"):
+            return self.get_response(request)
+
+        # Allow legacy 2FA pages under /portal/2fa/
         if path.startswith("/portal/2fa/"):
             return self.get_response(request)
 
@@ -116,4 +120,3 @@ class RateLimitMiddleware(MiddlewareMixin):
             cache.set(key, count + 1, RATE_WINDOW)
 
         return None
-
