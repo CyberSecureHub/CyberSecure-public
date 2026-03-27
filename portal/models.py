@@ -10,6 +10,18 @@ class UserProfile(models.Model):
         related_name="profile"
     )
 
+    # NEW FIELD — Manager Role
+    role = models.CharField(
+        max_length=50,
+        choices=[
+            ("customer", "Customer"),
+            ("penetration_manager", "Penetration Manager"),
+            ("forensics_manager", "Forensics Manager"),
+            ("training_manager", "Training Manager"),
+        ],
+        default="customer",
+    )
+
     phone = models.CharField(max_length=20, blank=True)
     address = models.CharField(max_length=255, blank=True)
     city = models.CharField(max_length=100, blank=True)
@@ -18,6 +30,7 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"Profile for {self.user.username}"
+
 
 
 class CatalogItem(models.Model):

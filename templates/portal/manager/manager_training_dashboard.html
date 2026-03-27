@@ -1,0 +1,30 @@
+{% extends "portal/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Training Manager Dashboard</h2>
+    <p>Welcome, {{ request.user.username }}. Manage training and certification services here.</p>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Catalog</h5>
+                    <p class="card-text">Add, edit, or remove training and certification items.</p>
+                    <a href="{% url 'catalog' %}?category=training" class="btn btn-primary">Open Catalog</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Orders</h5>
+                    <p class="card-text">View and manage customer orders for training services.</p>
+                    <a href="{% url 'orders' %}" class="btn btn-primary">View Orders</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
