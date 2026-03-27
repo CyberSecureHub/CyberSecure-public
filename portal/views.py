@@ -129,27 +129,22 @@ def two_factor_challenge(request):
 # =========================
 @login_required
 def dashboard(request):
-    # 2FA check stays exactly the same
     twofa = _require_2fa(request)
     if twofa:
         return twofa
 
-    # Admin flag stays the same
     is_admin = request.user.groups.filter(name='Admin').exists()
-
-    # NEW: Role-based dashboard routing
     role = request.user.profile.role
 
     if role == "penetration_manager":
-        return render(request, "portal/manager_penetration_dashboard.html", {"is_admin": is_admin})
+        return render(request, "portal/manager/manager_penetration_dashboard.html", {"is_admin": is_admin})
 
     if role == "forensics_manager":
-        return render(request, "portal/manager_forensics_dashboard.html", {"is_admin": is_admin})
+        return render(request, "portal/manager/manager_forensics_dashboard.html", {"is_admin": is_admin})
 
     if role == "training_manager":
-        return render(request, "portal/manager_training_dashboard.html", {"is_admin": is_admin})
+        return render(request, "portal/manager/manager_training_dashboard.html", {"is_admin": is_admin})
 
-    # Default: customer dashboard
     return render(request, "portal/dashboard.html", {"is_admin": is_admin})
 
 # =========================
