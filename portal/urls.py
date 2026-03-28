@@ -4,6 +4,7 @@ from . import views_security_dashboard
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("dashboard/", views.dashboard, name="dashboard"),
 
     # 2FA
     path("2fa/", views.two_factor_challenge, name="two_factor_challenge"),
