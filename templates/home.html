@@ -9,7 +9,7 @@
     <p style="font-size: 1.3rem; max-width: 700px; margin: 0 auto;">
         Professional Cybersecurity, Digital Forensics, and Training Services.
     </p>
-    <a href="/catalog/" class="btn btn-primary" style="margin-top: 30px; padding: 12px 25px; font-size: 1.1rem;">
+    <a href="{% url 'catalog' %}" class="btn btn-primary" style="margin-top: 30px; padding: 12px 25px; font-size: 1.1rem;">
         Explore Services
     </a>
 </div>
@@ -25,7 +25,7 @@
             <div class="card shadow-sm p-3 h-100">
                 <h4>Penetration Testing</h4>
                 <p>Identify vulnerabilities before attackers do with real‑world offensive simulations.</p>
-                <a href="/catalog/?category=penetration" class="btn btn-outline-primary btn-sm">Learn More</a>
+                <a href="{% url 'penetration_landing' %}" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
@@ -34,7 +34,7 @@
             <div class="card shadow-sm p-3 h-100">
                 <h4>Digital Forensics</h4>
                 <p>Evidence‑driven investigations, chain‑of‑custody preservation, and expert reporting.</p>
-                <a href="/catalog/?category=forensics" class="btn btn-outline-primary btn-sm">Learn More</a>
+                <a href="{% url 'forensics_landing' %}" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
@@ -43,7 +43,7 @@
             <div class="card shadow-sm p-3 h-100">
                 <h4>Training & Certification</h4>
                 <p>Hands‑on cybersecurity training programs and industry‑recognized certifications.</p>
-                <a href="/catalog/?category=training" class="btn btn-outline-primary btn-sm">Learn More</a>
+                <a href="{% url 'training_landing' %}" class="btn btn-outline-primary btn-sm">Learn More</a>
             </div>
         </div>
 
