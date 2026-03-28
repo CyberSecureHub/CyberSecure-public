@@ -12,13 +12,13 @@ User = get_user_model()
 
 
 # ============================================================
-# FORCE LOGIN MIDDLEWARE (FIXED)
+# FORCE LOGIN MIDDLEWARE (UPDATED WITH PUBLIC PAGE WHITELIST)
 # ============================================================
 
 class ForceLoginMiddleware:
     """
     Redirect anonymous users trying to access /portal/* to login page.
-    Allows registration, login, 2FA, and password reset flows to work.
+    Allows registration, login, 2FA, password reset, and public pages.
     """
 
     def __init__(self, get_response):
@@ -37,12 +37,20 @@ class ForceLoginMiddleware:
         if path.startswith("/accounts/"):
             return self.get_response(request)
 
-        # Allow new 2FA pages under /accounts/2fa/
-        if path.startswith("/accounts/2fa/"):
+        # Allow 2FA pages
+        if path.startswith("/accounts/2fa/") or path.startswith("/portal/2fa/"):
             return self.get_response(request)
 
-        # Allow legacy 2FA pages under /portal/2fa/
-        if path.startswith("/portal/2fa/"):
+        # ⭐ Allow public pages
+        if path == "/":
+            return self.get_response(request)
+
+        # ⭐ Allow catalog and all catalog subpages
+        if path.startswith("/catalog/"):
+            return self.get_response(request)
+
+        # ⭐ Allow service pages (if you have a /services/ prefix)
+        if path.startswith("/services/"):
             return self.get_response(request)
 
         # Protect all /portal/* routes
@@ -120,3 +128,4 @@ class RateLimitMiddleware(MiddlewareMixin):
             cache.set(key, count + 1, RATE_WINDOW)
 
         return None
+
