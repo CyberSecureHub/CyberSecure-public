@@ -103,7 +103,6 @@
 
             <a class="navbar-brand" href="/">CyberSecure</a>
 
-
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -138,7 +137,7 @@
                             {% for service in nav_penetration_services %}
                             <li>
                                 <a class="dropdown-item"
-                                   href="{% url 'catalog' %}?category=penetration#service-{{ service.id }}">
+                                   href="{% url 'penetration_landing' %}#service-{{ service.id }}">
                                     {{ service.name }}
                                 </a>
                             </li>
@@ -157,7 +156,7 @@
                             {% for service in nav_forensic_services %}
                             <li>
                                 <a class="dropdown-item"
-                                   href="{% url 'catalog' %}?category=forensics#service-{{ service.id }}">
+                                   href="{% url 'forensics_landing' %}#service-{{ service.id }}">
                                     {{ service.name }}
                                 </a>
                             </li>
@@ -176,7 +175,7 @@
                             {% for service in nav_training_services %}
                             <li>
                                 <a class="dropdown-item"
-                                   href="{% url 'catalog' %}?category=training#service-{{ service.id }}">
+                                   href="{% url 'training_landing' %}#service-{{ service.id }}">
                                     {{ service.name }}
                                 </a>
                             </li>
@@ -290,6 +289,7 @@
 
 </body>
 </html>
+
 
 
 
