@@ -48,6 +48,13 @@ def is_manager(user):
     ).exists()
 
 # =========================
+# Public Homepage View
+# =========================
+
+def home(request):
+    return render(request, "home.html")
+
+# =========================
 # 2FA HELPERS
 # =========================
 
