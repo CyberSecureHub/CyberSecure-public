@@ -12,6 +12,11 @@ urlpatterns = [
     path("catalog/", views.catalog, name="catalog"),
     path("catalog/service/<int:item_id>/", views.service_detail, name="service_detail"),
 
+    # NEW: Category landing pages
+    path("catalog/penetration/", views.penetration_landing, name="penetration_landing"),
+    path("catalog/forensics/", views.forensics_landing, name="forensics_landing"),
+    path("catalog/training/", views.training_landing, name="training_landing"),
+
     # Cart + checkout
     path("cart/add/<int:item_id>/", views.add_to_cart, name="add_to_cart"),
     path("cart/", views.view_cart, name="view_cart"),
@@ -58,5 +63,4 @@ urlpatterns = [
     path("manager/catalog/add/", views.manager_catalog_add, name="manager_catalog_add"),
     path("manager/catalog/<int:item_id>/edit/", views.manager_catalog_edit, name="manager_catalog_edit"),
 ]
-
 

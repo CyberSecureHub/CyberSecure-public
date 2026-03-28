@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h1 class="mb-3">Digital Forensics Services</h1>
+    <p class="lead">
+        Evidence‑driven investigations to uncover what happened, when, and how.
+    </p>
+
+    <p>
+        Our certified forensic examiners provide court‑ready findings, defensible methodologies,
+        and comprehensive analysis across endpoints, mobile devices, cloud platforms, and
+        ransomware incidents.
+    </p>
+
+    <a href="{% url 'catalog' %}?category=forensics" class="btn btn-primary mt-4">
+        Browse Forensics Services
+    </a>
+
+</div>
+{% endblock %}

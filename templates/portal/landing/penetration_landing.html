@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h1 class="mb-3">Penetration Testing Services</h1>
+    <p class="lead">
+        Offensive security assessments designed to identify vulnerabilities before attackers do.
+    </p>
+
+    <p>
+        Explore our full suite of penetration testing offerings, including external, internal, cloud,
+        API, and specialized assessments. Each engagement is performed by certified professionals
+        using industry‑standard methodologies.
+    </p>
+
+    <a href="{% url 'catalog' %}?category=penetration" class="btn btn-primary mt-4">
+        Browse Penetration Services
+    </a>
+
+</div>
+{% endblock %}

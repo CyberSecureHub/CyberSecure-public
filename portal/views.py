@@ -208,6 +208,21 @@ def service_detail(request, item_id):
         "is_admin": is_admin,
     })
 
+# -----------------------------
+# Catalog Landing Pages
+# -----------------------------
+
+def penetration_landing(request):
+    return render(request, "portal/landing/penetration_landing.html")
+
+
+def forensics_landing(request):
+    return render(request, "portal/landing/forensics_landing.html")
+
+
+def training_landing(request):
+    return render(request, "portal/landing/training_landing.html")
+
 
 # =========================
 # ADMIN DASHBOARD
