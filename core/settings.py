@@ -77,8 +77,9 @@ MIDDLEWARE = [
     "portal.middleware.RateLimitMiddleware",
 
     # Phase 23 middleware (trusted devices + force login)
-    "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
     "portal.middleware.ForceLoginMiddleware",
+    "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
+
 ]
 
 # ============================================================
