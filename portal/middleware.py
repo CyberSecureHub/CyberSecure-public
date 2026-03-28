@@ -12,7 +12,7 @@ User = get_user_model()
 
 
 # ============================================================
-# FORCE LOGIN MIDDLEWARE (UPDATED WITH PUBLIC PAGE WHITELIST)
+# FORCE LOGIN MIDDLEWARE (UPDATED WITH FULL PUBLIC WHITELIST)
 # ============================================================
 
 class ForceLoginMiddleware:
@@ -46,6 +46,22 @@ class ForceLoginMiddleware:
 
         # ⭐ Allow service pages (if you use /services/)
         if path.startswith("/services/"):
+            return self.get_response(request)
+
+        # ⭐ Allow penetration, forensics, training pages
+        if (
+            path.startswith("/penetration/") or
+            path.startswith("/forensics/") or
+            path.startswith("/training/")
+        ):
+            return self.get_response(request)
+
+        # ⭐ Allow service detail pages if they use /service/<id>/
+        if path.startswith("/service/"):
+            return self.get_response(request)
+
+        # ⭐ Allow any other public pages you may have
+        if path.startswith("/about/") or path.startswith("/contact/"):
             return self.get_response(request)
 
         # Protect all /portal/* routes
