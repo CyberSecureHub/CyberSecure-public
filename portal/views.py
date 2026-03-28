@@ -146,7 +146,6 @@ def dashboard(request):
 # =========================
 # CATALOG (USER VIEW)
 # =========================
-@login_required
 def catalog(request):
     twofa = _require_2fa(request)
     if twofa:
@@ -180,8 +179,6 @@ def catalog(request):
         "category": category,
     })
 
-
-@login_required
 def service_detail(request, item_id):
     twofa = _require_2fa(request)
     if twofa:
