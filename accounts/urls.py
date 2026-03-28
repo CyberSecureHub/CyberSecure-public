@@ -18,7 +18,8 @@ from . import views_trusted_devices
 app_name = "accounts"
 
 urlpatterns = [
-    path('', views.index, name='index'),
+    # ❌ REMOVED: path('', views.index, name='index'),
+    # This was overriding the homepage and causing the hang.
 
     # Authentication
     path("register/", views.register, name="register"),
