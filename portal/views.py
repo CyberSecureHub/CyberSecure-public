@@ -57,14 +57,17 @@ def _generate_2fa_code():
 
 def _require_2fa(request):
     """
-    If this session has not passed 2FA, redirect to the 2FA challenge.
-    Returns None if 2FA is already satisfied.
+    Enforce 2FA ONLY for authenticated users.
+    Anonymous users should be redirected to login, not 2FA.
     """
-    if request.session.get("2fa_verified", False):
-        return None
+    # Only enforce 2FA if the user is logged in
+    if request.user.is_authenticated:
+        if not request.session.get("2fa_verified", False):
+            next_url = request.get_full_path()
+            return redirect(f"{reverse('two_factor_challenge')}?next={next_url}")
 
-    next_url = request.get_full_path()
-    return redirect(f"{reverse('two_factor_challenge')}?next={next_url}")
+    return None
+
 
 
 @login_required
