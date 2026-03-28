@@ -28,12 +28,7 @@ class ForceLoginMiddleware:
 
         path = request.path
 
-        # Allow ALL /accounts/* routes:
-        # - register
-        # - login
-        # - logout
-        # - password reset
-        # - 2FA send/verify
+        # Allow ALL /accounts/* routes
         if path.startswith("/accounts/"):
             return self.get_response(request)
 
@@ -41,7 +36,7 @@ class ForceLoginMiddleware:
         if path.startswith("/accounts/2fa/") or path.startswith("/portal/2fa/"):
             return self.get_response(request)
 
-        # ⭐ Allow public pages
+        # ⭐ Allow home page
         if path == "/":
             return self.get_response(request)
 
@@ -49,7 +44,7 @@ class ForceLoginMiddleware:
         if path.startswith("/catalog/"):
             return self.get_response(request)
 
-        # ⭐ Allow service pages (if you have a /services/ prefix)
+        # ⭐ Allow service pages (if you use /services/)
         if path.startswith("/services/"):
             return self.get_response(request)
 
@@ -58,8 +53,6 @@ class ForceLoginMiddleware:
             return redirect("/accounts/login/")
 
         return self.get_response(request)
-
-
 
 # ============================================================
 # REQUEST LOGGING MIDDLEWARE
