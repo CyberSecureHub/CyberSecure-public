@@ -77,10 +77,11 @@ MIDDLEWARE = [
     "portal.middleware.RateLimitMiddleware",
 
     # Phase 23 middleware (trusted devices + force login)
-    "portal.middleware.ForceLoginMiddleware",
+    # ⭐ Corrected order — trusted device FIRST, force login LAST
     "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
-
+    "portal.middleware.ForceLoginMiddleware",
 ]
+
 
 # ============================================================
 # URLS / WSGI
@@ -118,7 +119,6 @@ DATABASES = {
         'NAME': '/opt/render/project/src/db/db.sqlite3',
     }
 }
-
 
 
 # ============================================================
@@ -168,6 +168,7 @@ STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 
+
 # ============================================================
 # EMAIL SETTINGS — GMAIL SMTP (STABLE FOR 2FA)
 # ============================================================
@@ -177,8 +178,8 @@ EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")  # your Gmail address
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")  # Gmail App Password
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 SERVER_EMAIL = EMAIL_HOST_USER
