@@ -60,14 +60,11 @@ def _require_2fa(request):
     Enforce 2FA ONLY for authenticated users.
     Anonymous users should be redirected to login, not 2FA.
     """
-    # Only enforce 2FA if the user is logged in
     if request.user.is_authenticated:
-        if not request.session.get("2fa_verified", False):
+        if not request.session.get("twofa_verified", False):
             next_url = request.get_full_path()
             return redirect(f"{reverse('two_factor_challenge')}?next={next_url}")
-
     return None
-
 
 
 @login_required
@@ -77,15 +74,12 @@ def two_factor_challenge(request):
     Code is stored in the session, not the database.
     """
     user = request.user
-
-    # Use centralized safe redirect helper
     next_url = get_safe_next_url(request, default=reverse("dashboard"))
 
     if request.method == "GET":
-        # Generate and send a new code
         code = _generate_2fa_code()
         request.session["2fa_code"] = code
-        request.session["2fa_verified"] = False
+        request.session["twofa_verified"] = False
 
         if user.email:
             send_mail(
@@ -105,7 +99,6 @@ def two_factor_challenge(request):
             "next": next_url,
         })
 
-    # POST: verify code
     entered_code = request.POST.get("code", "").strip()
     session_code = request.session.get("2fa_code")
 
@@ -119,8 +112,7 @@ def two_factor_challenge(request):
             "next": next_url,
         })
 
-    # Success
-    request.session["2fa_verified"] = True
+    request.session["twofa_verified"] = True
     request.session.pop("2fa_code", None)
     messages.success(request, "Two-factor authentication successful.")
 
@@ -150,6 +142,7 @@ def dashboard(request):
 
     return render(request, "portal/dashboard.html", {"is_admin": is_admin})
 
+
 # =========================
 # CATALOG (USER VIEW)
 # =========================
@@ -161,20 +154,16 @@ def catalog(request):
 
     is_admin = request.user.groups.filter(name='Admin').exists()
 
-    # Base queryset
     items = CatalogItem.objects.all()
 
-    # Category filter
     category = request.GET.get("category")
     if category:
         items = items.filter(category=category)
 
-    # Tier filter
     tier = request.GET.get("tier")
     if tier:
         items = items.filter(tier=tier)
 
-    # Sorting
     sort = request.GET.get("sort")
     if sort == "name":
         items = items.order_by("name")
@@ -210,6 +199,7 @@ def service_detail(request, item_id):
         "related": related,
         "is_admin": is_admin,
     })
+
 
 # -----------------------------
 # Catalog Landing Pages
@@ -256,7 +246,6 @@ def admin_catalog_list(request):
     if twofa:
         return twofa
 
-    # Bulk delete
     if request.method == "POST":
         selected_ids = request.POST.getlist("selected_items")
         if selected_ids:
@@ -264,10 +253,8 @@ def admin_catalog_list(request):
             messages.success(request, f"Deleted {len(selected_ids)} item(s).")
         return redirect("admin_catalog_list")
 
-    # Search
     search_query = request.GET.get("search", "").strip()
 
-    # Sorting
     sort = request.GET.get("sort", "name")
     direction = request.GET.get("dir", "asc")
 
@@ -658,8 +645,6 @@ def checkout(request):
         "cart_items": cart_items,
         "total": total,
     })
-
-
 # =========================
 # STRIPE CHECKOUT FLOW
 # =========================
@@ -784,11 +769,9 @@ def order_detail(request, order_id):
 
     order = get_object_or_404(Order, id=order_id)
 
-    # Admins can view all orders
     if request.user.groups.filter(name="Admin").exists():
         return render(request, "portal/order_detail.html", {"order": order})
 
-    # Users can only view their own orders
     if order.user != request.user:
         return HttpResponseForbidden("You do not have permission to view this order.")
 
