@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 # ============================================================
 
-SECRET_KEY = 'REMOVED'
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # Hybrid mode: DEBUG=True locally, DEBUG=False in production
 DEBUG = True
