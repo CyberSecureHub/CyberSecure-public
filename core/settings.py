@@ -17,7 +17,6 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "*"]
 
-
 # ============================================================
 # APPLICATIONS
 # ============================================================
@@ -39,7 +38,6 @@ INSTALLED_APPS = [
     'orderapp',
 ]
 
-
 # ============================================================
 # MESSAGE TAGS (Bootstrap)
 # ============================================================
@@ -53,7 +51,6 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
-
 
 # ============================================================
 # MIDDLEWARE
@@ -82,7 +79,6 @@ MIDDLEWARE = [
     "portal.middleware.ForceLoginMiddleware",
 ]
 
-
 # ============================================================
 # URLS / WSGI
 # ============================================================
@@ -108,7 +104,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-
 # ============================================================
 # DATABASE
 # ============================================================
@@ -116,10 +111,9 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': '/opt/render/project/src/db/db.sqlite3',
+        'NAME': '/tmp/db.sqlite3',
     }
 }
-
 
 # ============================================================
 # PASSWORD VALIDATION
@@ -132,7 +126,6 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-
 # ============================================================
 # INTERNATIONALIZATION
 # ============================================================
@@ -141,7 +134,6 @@ LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'America/Chicago'
 USE_I18N = True
 USE_TZ = True
-
 
 # ============================================================
 # STATIC FILES (Phase 24)
@@ -152,13 +144,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-
 # ============================================================
 # AUTH / LOGIN
 # ============================================================
 
 LOGIN_URL = '/accounts/login/'
-
 
 # ============================================================
 # STRIPE CONFIGURATION
@@ -167,7 +157,6 @@ LOGIN_URL = '/accounts/login/'
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
-
 
 # ============================================================
 # EMAIL SETTINGS — GMAIL SMTP (STABLE FOR 2FA)
@@ -184,7 +173,6 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 SERVER_EMAIL = EMAIL_HOST_USER
 
-
 # ============================================================
 # ADMIN ERROR EMAILS
 # ============================================================
@@ -193,14 +181,12 @@ ADMINS = [
     ("Jayne", "cybersecure1.hub@gmail.com"),
 ]
 
-
 # ============================================================
 # SECURITY SETTINGS (PHASE 21)
 # ============================================================
 
 SECURITY_LOCKOUT_THRESHOLD = 3
 SECURITY_LOCKOUT_WINDOW_MINUTES = 10
-
 
 # ============================================================
 # 2FA SETTINGS (PHASE 23)
@@ -211,7 +197,6 @@ TWOFA_MAX_RESENDS = 3
 
 TWOFA_TRUSTED_COOKIE_NAME = "trusted_device"
 TWOFA_TRUSTED_DAYS = 30
-
 
 # ============================================================
 # PRODUCTION SECURITY (Hybrid Mode)
@@ -227,7 +212,6 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 else:
     SECURE_SSL_REDIRECT = False
-
 
 # ============================================================
 # LOGGING (PHASE 24)
@@ -285,7 +269,6 @@ LOGGING = {
         },
     },
 }
-
 # ============================================================
 # TWILIO CONFIGURATION
 # ============================================================
