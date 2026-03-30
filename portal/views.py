@@ -61,18 +61,17 @@ def home(request):
 def _generate_2fa_code():
     return f"{random.randint(0, 999999):06d}"
 
-
 def _require_2fa(request):
-    """
-    Enforce 2FA ONLY for authenticated users.
-    Anonymous users should be redirected to login, not 2FA.
-    """
+    # Allow the 2FA challenge page itself
+    if request.resolver_match and request.resolver_match.url_name == "two_factor_challenge":
+        return None
+
     if request.user.is_authenticated:
         if not request.session.get("twofa_verified", False):
             next_url = request.get_full_path()
             return redirect(f"{reverse('two_factor_challenge')}?next={next_url}")
-    return None
 
+    return None
 
 @login_required
 def two_factor_challenge(request):
