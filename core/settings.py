@@ -256,20 +256,20 @@ LOGGING = {
 
         "security_file": {
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": BASE_DIR / "logs/security.log",
+            "filename": "/tmp/security.log",
             "maxBytes": 1024 * 1024 * 5,
             "backupCount": 5,
             "formatter": "verbose",
-        },
+            },
 
         "error_file": {
             "class": "logging.handlers.RotatingFileHandler",
-            "filename": BASE_DIR / "logs/errors.log",
+            "filename": "/tmp/errors.log",
             "maxBytes": 1024 * 1024 * 5,
             "backupCount": 5,
             "formatter": "verbose",
-        },
-    },
+            },
+},
 
     "loggers": {
         "django": {
