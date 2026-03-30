@@ -599,7 +599,6 @@ def remove_from_cart(request, item_id):
         messages.success(request, "Item removed from cart.")
     return redirect("view_cart")
 
-
 @login_required
 def checkout(request):
     twofa = _require_2fa(request)
@@ -626,7 +625,8 @@ def checkout(request):
             "subtotal": subtotal,
         })
 
-    if request.method == "POST":
+    # ⭐ ALWAYS create the order on GET
+    if request.method == "GET":
         order = Order.objects.create(
             user=request.user,
             status="pending",
@@ -640,14 +640,19 @@ def checkout(request):
                 price=entry["item"].price,
             )
         order.recalculate_total()
-        save_cart(request, {})
-        messages.success(request, f"Order #{order.id} created successfully.")
-        return redirect("order_detail", order_id=order.id)
+        save_cart(request, {})  # clear cart
 
-    return render(request, "portal/checkout.html", {
-        "cart_items": cart_items,
-        "total": total,
-    })
+        return render(request, "portal/checkout.html", {
+            "cart_items": cart_items,
+            "total": total,
+            "order": order,
+        })
+
+    # ⭐ POST = Stripe Checkout
+    if request.method == "POST":
+        order_id = request.POST.get("order_id")
+        return redirect("create_checkout_session", order_id=order_id)
+
 # =========================
 # STRIPE CHECKOUT FLOW
 # =========================
