@@ -12,14 +12,32 @@ User = get_user_model()
 
 
 # ============================================================
-# FORCE LOGIN MIDDLEWARE (UPDATED WITH FULL PUBLIC WHITELIST)
+# FORCE LOGIN MIDDLEWARE (FIXED + SAFE)
 # ============================================================
 
 class ForceLoginMiddleware:
     """
     Redirect anonymous users trying to access /portal/* to login page.
-    Allows registration, login, 2FA, password reset, and public pages.
+    Allows registration, login, 2FA, password reset, and all public pages.
+    Prevents redirect loops and template-rendering lockups.
     """
+
+    PUBLIC_PATHS = (
+        "/",                    # homepage
+        "/accounts/",           # login, register, password reset
+        "/accounts/2fa/",
+        "/portal/2fa/",
+        "/catalog/",
+        "/services/",
+        "/penetration/",
+        "/forensics/",
+        "/training/",
+        "/service/",
+        "/about/",
+        "/contact/",
+        "/static/",             # IMPORTANT: allow static files
+        "/favicon.ico",         # browsers request this automatically
+    )
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -28,43 +46,12 @@ class ForceLoginMiddleware:
 
         path = request.path
 
-        # Allow ALL /accounts/* routes
-        if path.startswith("/accounts/"):
-            return self.get_response(request)
+        # Allow all public paths
+        for prefix in self.PUBLIC_PATHS:
+            if path.startswith(prefix):
+                return self.get_response(request)
 
-        # Allow 2FA pages
-        if path.startswith("/accounts/2fa/") or path.startswith("/portal/2fa/"):
-            return self.get_response(request)
-
-        # ⭐ Allow home page
-        if path == "/":
-            return self.get_response(request)
-
-        # ⭐ Allow catalog and all catalog subpages (corrected)
-        if path.startswith("/catalog/") or path.startswith("/portal/catalog/"):
-            return self.get_response(request)
-
-        # ⭐ Allow service pages (if you use /services/)
-        if path.startswith("/services/"):
-            return self.get_response(request)
-
-        # ⭐ Allow penetration, forensics, training pages
-        if (
-            path.startswith("/penetration/") or
-            path.startswith("/forensics/") or
-            path.startswith("/training/")
-        ):
-            return self.get_response(request)
-
-        # ⭐ Allow service detail pages if they use /service/<id>/
-        if path.startswith("/service/"):
-            return self.get_response(request)
-
-        # ⭐ Allow any other public pages you may have
-        if path.startswith("/about/") or path.startswith("/contact/"):
-            return self.get_response(request)
-
-        # Protect all /portal/* routes
+        # Protect portal routes
         if path.startswith("/portal/") and not request.user.is_authenticated:
             return redirect("/accounts/login/")
 
@@ -101,7 +88,7 @@ class RequestLoggingMiddleware(MiddlewareMixin):
 
 
 # ============================================================
-# SAFE RATE LIMIT MIDDLEWARE (FIXED)
+# SAFE RATE LIMIT MIDDLEWARE
 # ============================================================
 
 RATE_LIMIT = 10          # failed login attempts allowed
@@ -139,5 +126,4 @@ class RateLimitMiddleware(MiddlewareMixin):
             cache.set(key, count + 1, RATE_WINDOW)
 
         return None
-
 
