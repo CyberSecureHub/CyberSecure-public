@@ -1,0 +1,47 @@
+{% extends "portal/base.html" %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+
+    <div class="text-center mb-5">
+        <div style="
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            background: #e6f4ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        ">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="#28a745">
+                <path d="M20.285 6.709l-11.025 11.025-5.545-5.545 1.414-1.414 4.131 4.131 9.611-9.611z"/>
+            </svg>
+        </div>
+
+        <h1 class="fw-bold" style="color: #28a745;">Payment Successful</h1>
+        <p class="text-muted mt-3" style="font-size: 1.1rem;">
+            Thank you for your purchase. Your payment has been securely processed.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-semibold mb-3">What happens next?</h5>
+            <p class="text-muted mb-2">
+                Your order is now being verified and activated. You can return to your dashboard to view your services, invoices, and account details.
+            </p>
+            <p class="text-muted mb-0">
+                If you have any questions, our support team is here to help.
+            </p>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="/portal/" class="btn btn-primary btn-lg px-4">
+            Return to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}
