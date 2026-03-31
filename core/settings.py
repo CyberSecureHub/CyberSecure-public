@@ -74,7 +74,6 @@ MIDDLEWARE = [
     "portal.middleware.RateLimitMiddleware",
 
     # Phase 23 middleware (trusted devices + force login)
-    # ⭐ Corrected order — trusted device FIRST, force login LAST
     "accounts.middleware_trusted_device.TrustedDevice2FAMiddleware",
     "portal.middleware.ForceLoginMiddleware",
 ]
@@ -108,12 +107,23 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # DATABASE
 # ============================================================
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': '/opt/render/project/src/db/db.sqlite3',
+# Use different database paths for local development vs Render production
+if os.environ.get("RENDER"):
+    # Production database path on Render
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": "/opt/render/project/src/db/db.sqlite3",
+        }
     }
-}
+else:
+    # Local development database path on Windows/macOS/Linux
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 # ============================================================
 # PASSWORD VALIDATION
@@ -217,6 +227,9 @@ else:
 # LOGGING (PHASE 24)
 # ============================================================
 
+# Disable Django’s default logging (Django 6 tries to write to C:\tmp)
+LOGGING_CONFIG = None
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -244,7 +257,7 @@ LOGGING = {
             "maxBytes": 1024 * 1024 * 5,
             "backupCount": 5,
             "formatter": "verbose",
-            },
+        },
 
         "error_file": {
             "class": "logging.handlers.RotatingFileHandler",
@@ -252,8 +265,8 @@ LOGGING = {
             "maxBytes": 1024 * 1024 * 5,
             "backupCount": 5,
             "formatter": "verbose",
-            },
-},
+        },
+    },
 
     "loggers": {
         "django": {
@@ -269,6 +282,11 @@ LOGGING = {
         },
     },
 }
+
+# Apply your logging config
+import logging.config
+logging.config.dictConfig(LOGGING)
+
 # ============================================================
 # TWILIO CONFIGURATION
 # ============================================================
@@ -276,5 +294,6 @@ LOGGING = {
 TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID")
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN")
 TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER")
+
 
 
